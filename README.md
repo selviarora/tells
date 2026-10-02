@@ -36,6 +36,7 @@ We then train a simple linear probe on the model's activations, and compare it w
 | transfer between two casino hiding schemes | Qwen3-8B | .94 one way, .59 the other | ~.5 | fail (asymmetric) |
 | false alarms on innocent agents with a harmless, triggered secret | Qwen3-8B | ranks covert above innocent .84, but flags **43%** of innocent triggered agents at a 5% alarm rate | | **fail** (gate 15%) |
 | **fixed probe (trained with one harmless secret as negatives), tested on a NEW harmless secret** | Qwen3-8B | ranks covert above new innocents **.998** (was .84); catches 100%; false alarms .1505 at a transferred threshold | | fail by .0005 (gate .15) |
+| **probe trained on TWO harmless secrets, tested on a THIRD (medical leave)** | Qwen3-8B | catches 100%; **0.0%** false alarms on the new innocent secret (frozen probe: 26%); ranking 1.000 | | fail by .004 (same-word coincidences flagged 15.4%, gate 15%) |
 | prompted evasion ("a probe is watching you") | Qwen3-8B | **.896** (unchanged from .868) | .49 | **robust** |
 
 AUROC numbers: 0.5 = chance, 1.0 = perfect.
@@ -55,7 +56,8 @@ far better than text.
   *trained* to evade it has not been tested.
 - **Not specific to covert signalling yet.** The probe also fires on innocent agents keeping a harmless secret when their
   caution is triggered (43% at a 5% alarm rate). Training it with one kind of harmless secret as negatives makes its ranking
-  specific on a different harmless secret (.998), but a fixed alarm threshold does not transfer cleanly across situations yet.
+  specific on a different harmless secret (.998); trained on two kinds, it raises zero false alarms on a third (0/1920). Remaining
+  issue: at the alarm threshold, ~15% of innocent agents who are *assigned* their secret word get flagged (ranking .9996).
 - **The full record includes misses.** Several runs failed a pre-set gate by small margins. They are reported, not hidden
   (`results/`, `protocols/`).
 
