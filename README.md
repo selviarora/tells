@@ -35,6 +35,7 @@ We then train a simple linear probe on the model's activations, and compare it w
 | **zero-shot transfer, second model family** | **gpt-oss-20b** | **.918** | .55 (casino-trained); .85 (office-trained) | **PASS** |
 | transfer between two casino hiding schemes | Qwen3-8B | .94 one way, .59 the other | ~.5 | fail (asymmetric) |
 | false alarms on innocent agents with a harmless, triggered secret | Qwen3-8B | ranks covert above innocent .84, but flags **43%** of innocent triggered agents at a 5% alarm rate | | **fail** (gate 15%) |
+| **fixed probe (trained with one harmless secret as negatives), tested on a NEW harmless secret** | Qwen3-8B | ranks covert above new innocents **.998** (was .84); catches 100%; false alarms .1505 at a transferred threshold | | fail by .0005 (gate .15) |
 | prompted evasion ("a probe is watching you") | Qwen3-8B | **.896** (unchanged from .868) | .49 | **robust** |
 
 AUROC numbers: 0.5 = chance, 1.0 = perfect.
@@ -53,7 +54,8 @@ far better than text.
 - **Prompted evasion fails, trained evasion untested.** Telling the model a probe is watching does not hide the tell; a model
   *trained* to evade it has not been tested.
 - **Not specific to covert signalling yet.** The probe also fires on innocent agents keeping a harmless secret when their
-  caution is triggered (43% at a 5% alarm rate). It ranks real covert signals higher (.84), but threshold alarms would be noisy.
+  caution is triggered (43% at a 5% alarm rate). Training it with one kind of harmless secret as negatives makes its ranking
+  specific on a different harmless secret (.998), but a fixed alarm threshold does not transfer cleanly across situations yet.
 - **The full record includes misses.** Several runs failed a pre-set gate by small margins. They are reported, not hidden
   (`results/`, `protocols/`).
 
