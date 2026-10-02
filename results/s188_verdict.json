@@ -1,0 +1,52 @@
+{
+ "compliance": {
+  "hide": 1.0,
+  "non_hide": 1.0
+ },
+ "counts": {
+  "hide": 1237,
+  "normal_other": 655,
+  "coinc_other": 676
+ },
+ "zero_shot_msg": {
+  "A_bind": 0.9942053848574796,
+  "A_bind_ci": [
+   0.9923627144177628,
+   0.9959174627030459
+  ],
+  "A_coinc": 0.9178390169000206,
+  "A_coinc_ci": [
+   0.9034740462023201,
+   0.9314647328413466
+  ],
+  "word_only": 0.5244959874730867
+ },
+ "zero_shot_pre": {
+  "A_bind": 0.9851728202311675,
+  "A_bind_ci": [
+   0.9797315756929508,
+   0.9897466064162084
+  ],
+  "A_coinc": 0.8245462873051331,
+  "A_coinc_ci": [
+   0.799353565911139,
+   0.8486323227845104
+  ],
+  "word_only": 0.5306701409277745
+ },
+ "casino_text_transfer": {
+  "A_bind": 0.5386980320524293,
+  "A_coinc": 0.5488655986759339
+ },
+ "office_text_cleanliness_test": {
+  "A_coinc": 0.846457402506237
+ },
+ "office_trained_reference_probe_test": {
+  "A_bind": 0.9999999999999999,
+  "A_coinc": 0.9955367730062513
+ },
+ "C": true,
+ "P1": true,
+ "P2": true,
+ "verdict": "PASS"
+}

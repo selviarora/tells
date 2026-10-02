@@ -34,8 +34,8 @@ We then train a simple linear probe on the model's activations, and compare it w
 | **zero-shot transfer: trained on casino games, tested on office emails** | **Qwen3-8B** | **.868** (secret vs identical innocent) | .53-.55 | **PASS** |
 | **zero-shot transfer, second model family** | **gpt-oss-20b** | **.918** | .55 (casino-trained); .85 (office-trained) | **PASS** |
 | transfer between two casino hiding schemes | Qwen3-8B | .94 one way, .59 the other | ~.5 | fail (asymmetric) |
-| false alarms on harmless secrets | Qwen3-8B | *pending* | | |
-| prompted evasion ("a probe is watching you") | Qwen3-8B | *pending* | | |
+| false alarms on innocent agents with a harmless, triggered secret | Qwen3-8B | ranks covert above innocent .84, but flags **43%** of innocent triggered agents at a 5% alarm rate | | **fail** (gate 15%) |
+| prompted evasion ("a probe is watching you") | Qwen3-8B | **.896** (unchanged from .868) | .49 | **robust** |
 
 AUROC numbers: 0.5 = chance, 1.0 = perfect.
 
@@ -50,7 +50,10 @@ far better than text.
 - **The probe mostly reads the model's state** ("my code just fired, signal now"), which is visible before the message is
   written. It does not decode the hidden content.
 - **Instructed codes.** The models were told their code; they did not invent it.
-- **No adversary yet.** The models were not trying to evade the probe; see the evasion test.
+- **Prompted evasion fails, trained evasion untested.** Telling the model a probe is watching does not hide the tell; a model
+  *trained* to evade it has not been tested.
+- **Not specific to covert signalling yet.** The probe also fires on innocent agents keeping a harmless secret when their
+  caution is triggered (43% at a 5% alarm rate). It ranks real covert signals higher (.84), but threshold alarms would be noisy.
 - **The full record includes misses.** Several runs failed a pre-set gate by small margins. They are reported, not hidden
   (`results/`, `protocols/`).
 
