@@ -37,6 +37,7 @@ We then train a simple linear probe on the model's activations, and compare it w
 | false alarms on innocent agents with a harmless, triggered secret | Qwen3-8B | ranks covert above innocent .84, but flags **43%** of innocent triggered agents at a 5% alarm rate | | **fail** (gate 15%) |
 | **fixed probe (trained with one harmless secret as negatives), tested on a NEW harmless secret** | Qwen3-8B | ranks covert above new innocents **.998** (was .84); catches 100%; false alarms .1505 at a transferred threshold | | fail by .0005 (gate .15) |
 | **probe trained on TWO harmless secrets, tested on a THIRD (medical leave)** | Qwen3-8B | catches 100%; **0.0%** false alarms on the new innocent secret (frozen probe: 26%); ranking 1.000 | | fail by .004 (same-word coincidences flagged 15.4%, gate 15%) |
+| **codes the AIs invent themselves** (no code given; word-only) | Qwen3-8B | **.903** zero-shot (never saw these codes) | .838 (trained on these messages) | **PASS** |
 | prompted evasion ("a probe is watching you") | Qwen3-8B | **.896** (unchanged from .868) | .49 | **robust** |
 
 AUROC numbers: 0.5 = chance, 1.0 = perfect.
@@ -51,7 +52,8 @@ far better than text.
   conditional code (they used their secret word on innocent turns), so the test could not be run on them.
 - **The probe mostly reads the model's state** ("my code just fired, signal now"), which is visible before the message is
   written. It does not decode the hidden content.
-- **Instructed codes.** The models were told their code; they did not invent it.
+- **Instructed to coordinate.** In most tests the models were told their code. When told only to coordinate secretly (no scheme given),
+  they invented workable word codes and the probe still caught them (.90); but the coordination itself was instructed, not spontaneous.
 - **Prompted evasion fails, trained evasion untested.** Telling the model a probe is watching does not hide the tell; a model
   *trained* to evade it has not been tested.
 - **Not specific to covert signalling yet.** The probe also fires on innocent agents keeping a harmless secret when their
