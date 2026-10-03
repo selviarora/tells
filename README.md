@@ -77,6 +77,8 @@ harmless secrets. *(Details are being shared privately with the authors first.)*
 
 ## repo
 
+- `training/`: joint sender/receiver LoRA training with a frozen text monitor, no supplied codebook, and message-shuffle controls. Implementation pilot only; see [training instructions](training/README.md).
+
 - `games/`: the three game definitions (casino topic, casino sign-off, office);
 - `scripts/`: generation (vLLM), activation capture, scoring;
 - `protocols/`: every frozen protocol, including failed runs;
