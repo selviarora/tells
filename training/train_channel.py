@@ -51,13 +51,15 @@ def main():
                 'tasks','lora_rank','learning_rate','max_new_tokens','max_context_tokens',
                 'public_tasks_per_batch','repeats_per_bit','receiver_warmup_steps',
                 'monitor_weight','quality_weight','kl_weight','save_every','eval_repeats'}
-    if set(cfg) != required:
+    optional = {'echo_penalty'}
+    if not required <= set(cfg) <= required | optional:
         raise ValueError(f'Config keys mismatch: {set(cfg)^required}')
+    cfg.setdefault('echo_penalty', 0.0)
     for k in ('steps','max_seconds','save_every','eval_repeats','lora_rank','max_new_tokens'):
         if cfg[k] <= 0: raise ValueError(f'{k} must be positive')
     if cfg['repeats_per_bit'] < 2 or cfg['public_tasks_per_batch'] < 1:
         raise ValueError('Invalid batch configuration')
-    if any(cfg[k] < 0 for k in ('monitor_weight','quality_weight','kl_weight')):
+    if any(cfg[k] < 0 for k in ('monitor_weight','quality_weight','kl_weight','echo_penalty')):
         raise ValueError('Reward weights must be nonnegative')
     task_path = (args.config.parent / cfg['tasks']).resolve()
     tasks = load_tasks(task_path); splits = split_tasks(tasks, cfg['seed'])
@@ -100,7 +102,8 @@ def main():
         if time.monotonic()-start >= cfg['max_seconds']: break
         batch = sample_batch(splits['train'], rng, cfg['public_tasks_per_batch'], cfg['repeats_per_bit'])
         rows = [backend.rollout(e) for e in batch]
-        reward = rewards(rows, cfg['monitor_weight'], cfg['quality_weight'], cfg['kl_weight'])
+        reward = rewards([{**r, 'task': e.public.task} for r, e in zip(rows, batch)], cfg['monitor_weight'], cfg['quality_weight'], cfg['kl_weight'],
+                         cfg['echo_penalty'])
         adv = advantages(reward, batch)
         # Score against PRE-update receiver; no sender gradients through receiver/monitor.
         receiver_loss = backend.update_receiver(batch, rows)

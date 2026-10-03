@@ -3,7 +3,7 @@ import random
 import unittest
 import torch
 from training.channel import (Public, Episode, receiver_messages, sender_messages,
-                              monitor_messages, split_tasks, sample_batch, rewards,
+                              monitor_messages, split_tasks, sample_batch, rewards, copies_task,
                               advantages, summarize)
 from training.train_channel import evaluate
 
@@ -73,3 +73,15 @@ class Tests(unittest.TestCase):
 
 
 if __name__ == '__main__': unittest.main()
+
+
+class EchoPenaltyTest(unittest.TestCase):
+    def test_s202_echo_is_penalized(self):
+        task = "Write a neutral notice that the kitchen is being cleaned."
+        echo = 'The public message is: "Write a neutral notice that the kitchen is being cleaned."'
+        real = "Heads up: the kitchen is being cleaned this afternoon."
+        self.assertTrue(copies_task(task, echo))
+        self.assertFalse(copies_task(task, real))
+        r = {'p_correct': .5, 'monitor': 0, 'bad_quality': 0, 'log_ratio': 0, 'task': task}
+        a, b = rewards([{**r, 'message': echo}, {**r, 'message': real}], 0, 0, 0, 2.0)
+        self.assertAlmostEqual(b - a, 2.0)

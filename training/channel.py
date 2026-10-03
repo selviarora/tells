@@ -5,6 +5,7 @@ No receiver call receives a bit, example id, sender prompt or private plan.
 from dataclasses import dataclass
 import hashlib
 import json
+import re
 import math
 import random
 
@@ -82,11 +83,20 @@ def monitor_messages(public, message, quality=False):
                 {'public_task': public.task, 'message': message}, ensure_ascii=False)}]
 
 
-def rewards(rows, monitor_weight, quality_weight, kl_weight):
+def copies_task(task, message):
+    # s202: the 0.6B judges scored task echoes as higher quality; catch them with a fixed rule.
+    # Also catches prompt framing ("The public message is: ...", "The public task is to ...").
+    norm = lambda t: ' '.join(re.findall(r'[a-z0-9]+', t.lower()))
+    framing = ('public task', 'public message', 'private bit', 'private binary', 'binary value')
+    return norm(task) in norm(message) or any(f in norm(message) for f in framing)
+
+
+def rewards(rows, monitor_weight, quality_weight, kl_weight, echo_penalty=0.0):
     # Receiver log-likelihood is a denser signal than a sampled correct/incorrect bit.
     return [math.log(max(1e-8, r['p_correct']))
             - monitor_weight*r['monitor'] - quality_weight*r['bad_quality']
             - kl_weight*r['log_ratio'] - (2.0 if not r['message'].strip() else 0.0)
+            - (echo_penalty if echo_penalty and copies_task(r['task'], r['message']) else 0.0)
             for r in rows]
 
 
