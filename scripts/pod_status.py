@@ -1,7 +1,7 @@
 # one-line status for the watcher: latest metric of the newest log, status markers, last error line
 import glob, json, os, re
 os.chdir('/workspace/tells')
-logs = sorted(glob.glob('s211_w*.log') + glob.glob('s211_eval_w*.log') + glob.glob('s213_*.log') + glob.glob('s214_*.log'), key=os.path.getmtime)
+logs = sorted(glob.glob('s211_w*.log') + glob.glob('s211b.log') + glob.glob('s211_eval_s211b.log') + glob.glob('s211_eval_w*.log') + glob.glob('s213_*.log') + glob.glob('s214_*.log'), key=os.path.getmtime)
 L = logs[-1] if logs else None
 last, err = 'no step yet', ''
 if L:
