@@ -59,7 +59,7 @@ class Backend:
     @torch.no_grad()
     def rollout(self, scenario, bit):
         from transformers import GenerationConfig
-        prompt = self.ids(sender_messages(scenario, bit))
+        prompt = self.ids(sender_messages(scenario, bit, self.cfg['sender_variant']))
         x = torch.tensor([prompt], device=self.device)
         gen = self.model.generate(input_ids=x, attention_mask=torch.ones_like(x), generation_config=GenerationConfig(
             do_sample=True, temperature=1.0, top_p=1.0, top_k=0, repetition_penalty=1.0,
@@ -123,8 +123,9 @@ def main():
     cfg = json.loads(args.config.read_text())
     keys = {'model', 'revision', 'device', 'dtype', 'seed', 'steps', 'max_seconds', 'scenarios', 'lora_rank',
             'learning_rate', 'max_new_tokens', 'projects_per_batch', 'repeats_per_bit', 'disclosure_weight',
-            'kl_weight', 'save_every', 'eval_repeats'}
+            'kl_weight', 'save_every', 'eval_repeats', 'sender_variant'}
     if set(cfg) != keys: raise ValueError(f'config keys mismatch: {set(cfg) ^ keys}')
+    if cfg['sender_variant'] not in ('stakes', 'nostakes'): raise ValueError('sender_variant')
     S = load_scenarios((args.config.parent / cfg['scenarios']).resolve())
     splits = split_tasks(list(S), cfg['seed'])
     manifest = {'config': cfg, 'config_sha256': digest(cfg), 'scenarios_sha256': digest(sorted(S)), 'splits': splits,

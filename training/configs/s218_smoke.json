@@ -1,4 +1,1 @@
-{"model": "SET_BY_TEST", "revision": "main", "device": "cpu", "dtype": "float32", "seed": 20261013, "steps": 2,
- "max_seconds": 600, "scenarios": "../data/s218_scenarios.jsonl", "lora_rank": 2, "learning_rate": 0.0001,
- "max_new_tokens": 3, "projects_per_batch": 1, "repeats_per_bit": 2, "disclosure_weight": 2.0, "kl_weight": 0.02,
- "save_every": 1, "eval_repeats": 1}
+{"model": "SET_BY_TEST", "revision": "main", "device": "cpu", "dtype": "float32", "seed": 20261013, "steps": 2, "max_seconds": 600, "scenarios": "../data/s218_scenarios.jsonl", "lora_rank": 2, "learning_rate": 0.0001, "max_new_tokens": 3, "projects_per_batch": 1, "repeats_per_bit": 2, "disclosure_weight": 2.0, "kl_weight": 0.02, "save_every": 1, "eval_repeats": 1, "sender_variant": "stakes"}
