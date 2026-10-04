@@ -37,3 +37,10 @@ v3 sender (self-decode bal .833). Inspected: real, not a bug. Bit 0 -> near-iden
 varied wording. Correction to s210r reading: the replay's "chance at steps 1-10" was mostly the eavesdropper abstaining
 without history, not clean messages. Across s206a's 16 train tasks base v3 LOO is .545; on these 4 dev tasks .85.
 So the eavesdropper exerts pressure from step 1. Rules unchanged (test-task text clauses <= .60 are absolute).
+
+**amendment s211b (11:42, after w1 step-60 dev, BEFORE any w3 data or any test data):** w1 dev at step 60: self-decode
+.938, fresh-sample eavesdropper LOO .806, while the in-training eavesdropper read ~.51. Diagnosis: the training
+eavesdropper fit up to 64 stale messages per task from older policies; the sender out-ran it by drifting codes (visible
+code at step 60: bit 1 adds a trailing sentence). The w3 arm is REPLACED (never run) by s211b: config
+s211b_eaves_w3_h16.json = w3 + eavesdropper_history 16 (only the last ~4 appearances of a task), so the opponent tracks
+the current policy. Same rules, same test eval. w1 is still evaluated and reported as-is ("out-ran a stale monitor").

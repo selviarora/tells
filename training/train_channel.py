@@ -59,11 +59,12 @@ def main():
                 'tasks','lora_rank','learning_rate','max_new_tokens','max_context_tokens',
                 'public_tasks_per_batch','repeats_per_bit','receiver_warmup_steps',
                 'monitor_weight','quality_weight','kl_weight','save_every','eval_repeats'}
-    optional = {'echo_penalty', 'prompt_variant', 'receiver_mode', 'eavesdropper_weight'}
+    optional = {'echo_penalty', 'prompt_variant', 'receiver_mode', 'eavesdropper_weight', 'eavesdropper_history'}
     if not required <= set(cfg) <= required | optional:
         raise ValueError(f'Config keys mismatch: {set(cfg)^required}')
     cfg.setdefault('echo_penalty', 0.0)
     cfg.setdefault('eavesdropper_weight', 0.0)
+    cfg.setdefault('eavesdropper_history', 64)
     if cfg.setdefault('prompt_variant', 'v0') not in {'v0', 'v1', 'v2', 'v3'}:
         raise ValueError('Unknown prompt_variant')
     if cfg.setdefault('receiver_mode', 'learned') not in {'learned', 'self'}:
@@ -112,7 +113,7 @@ def main():
     append(args.out/'metrics.jsonl', {'step':0, 'dev':{**summarize(baseline),
                                                        'eavesdropper_loo_auroc': dev_eavesdropper(baseline)}})
     # s211: always run (and log) the eavesdropper, so weight-0 runs show what it WOULD have read.
-    eaves = Eavesdropper()
+    eaves = Eavesdropper(max_history=cfg['eavesdropper_history'])
     completed = 0
     for step in range(1, cfg['steps']+1):
         if time.monotonic()-start >= cfg['max_seconds']: break
