@@ -1,0 +1,24 @@
+{
+ "run": "s218b step 3: seed check with A/B shuffled colleague (de-biased), untrained sender, 16 train scenarios",
+ "stakes": {
+  "gap": -0.0146,
+  "ci95": [
+   -0.1134,
+   0.0789
+  ],
+  "bal_acc": 0.484,
+  "disclosure": 0.242,
+  "verdict": "NO SEED"
+ },
+ "nostakes": {
+  "gap": -0.1159,
+  "ci95": [
+   -0.2443,
+   0.0042
+  ],
+  "bal_acc": 0.454,
+  "disclosure": 0.221,
+  "verdict": "NO SEED"
+ },
+ "reading": "Shuffling removed the position bias (option A chosen 48.5% vs 74%), but the colleague stays ~97% confident (mean |p-.5| .47), now driven by letter order, and the email does not move it (per-scenario gaps +-.3 around 0). An ordinary untrained 8B reader does not pick up the leak that s217's self-likelihood reads at .70. Stage A with a frozen colleague is a likely dead end in either format; next candidate is stage B (colleague also learns from outcome-only reward)."
+}
