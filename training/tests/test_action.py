@@ -56,6 +56,10 @@ class SmokeTest(unittest.TestCase):
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr[-2000:])
             self.assertTrue((root / 'te' / 'test_summary.json').exists())
+            cfg['receiver_format'] = 'ab_shuffled'; cp.write_text(json.dumps(cfg))
+            r = subprocess.run(cmd + ['--out', str(root / 'ab')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr[-2000:])
+            self.assertEqual(json.loads((root / 'ab' / 'metrics.jsonl').read_text().splitlines()[0])['dev']['n'], 8)
 
 
 if __name__ == '__main__': unittest.main()

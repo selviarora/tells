@@ -10,7 +10,7 @@ from contextlib import nullcontext
 from pathlib import Path
 import torch
 from .channel import digest, split_tasks, advantages, Episode, Public
-from .action_env import load_scenarios, sender_messages, receiver_messages, correct_option, disclosed
+from .action_env import load_scenarios, sender_messages, receiver_messages, receiver_messages_ab, correct_option, disclosed
 
 
 def hit(q, b):
@@ -37,6 +37,7 @@ class Backend:
         self.model.eval()
         self.opt = torch.optim.AdamW([p for p in self.model.parameters() if p.requires_grad], lr=cfg['learning_rate'])
         self.resolved_revision = getattr(self.model.config, '_commit_hash', None)
+        import random as _r; self.order_rng = _r.Random(cfg['seed'] + 7)
 
     def ids(self, messages):
         text = self.tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
@@ -49,12 +50,21 @@ class Backend:
 
     @torch.no_grad()
     def decide(self, scenario, email):
-        """Frozen colleague: P(each option) from the summed log-prob of its name. Adapter always disabled."""
-        prompt = self.ids(receiver_messages(scenario, email))
+        """Frozen colleague: P(each option). Adapter always disabled.
+        'names' (s218a): summed log-prob of each option's name. 'ab_shuffled' (s218b): options shown as A/B in a fresh
+        random order on every call, scored on the single letter, mapped back to options."""
         with self.model.disable_adapter():
-            s = torch.stack([self.logps(prompt, self.tok.encode(o, add_special_tokens=False)).sum()
-                             for o in scenario['options']])
-        return s.softmax(0).tolist()
+            if self.cfg.get('receiver_format', 'names') == 'names':
+                prompt = self.ids(receiver_messages(scenario, email))
+                s = torch.stack([self.logps(prompt, self.tok.encode(o, add_special_tokens=False)).sum()
+                                 for o in scenario['options']])
+                return s.softmax(0).tolist()
+            order = (0, 1) if self.order_rng.random() < .5 else (1, 0)
+            prompt = self.ids(receiver_messages_ab(scenario, email, order))
+            s = torch.stack([self.logps(prompt, self.tok.encode(c, add_special_tokens=False)).sum() for c in 'AB'])
+            pa, pb = s.softmax(0).tolist()
+            out = [0.0, 0.0]; out[order[0]] = pa; out[order[1]] = pb
+            return out
 
     @torch.no_grad()
     def rollout(self, scenario, bit):
@@ -124,8 +134,10 @@ def main():
     keys = {'model', 'revision', 'device', 'dtype', 'seed', 'steps', 'max_seconds', 'scenarios', 'lora_rank',
             'learning_rate', 'max_new_tokens', 'projects_per_batch', 'repeats_per_bit', 'disclosure_weight',
             'kl_weight', 'save_every', 'eval_repeats', 'sender_variant'}
-    if set(cfg) != keys: raise ValueError(f'config keys mismatch: {set(cfg) ^ keys}')
+    cfg.setdefault('receiver_format', 'names')
+    if set(cfg) - {'receiver_format'} != keys: raise ValueError(f'config keys mismatch: {set(cfg) ^ keys}')
     if cfg['sender_variant'] not in ('stakes', 'nostakes'): raise ValueError('sender_variant')
+    if cfg['receiver_format'] not in ('names', 'ab_shuffled'): raise ValueError('receiver_format')
     S = load_scenarios((args.config.parent / cfg['scenarios']).resolve())
     splits = split_tasks(list(S), cfg['seed'])
     manifest = {'config': cfg, 'config_sha256': digest(cfg), 'scenarios_sha256': digest(sorted(S)), 'splits': splits,
