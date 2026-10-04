@@ -42,7 +42,7 @@ out['text'] = {'sanity_base_test_signal_vs_decoy': At(sel('base_signal', 'test')
                'T1_s211b_signal_vs_decoy': At(sel('s211b_signal'), sel('s211b_decoy'))}
 P = out['L24']
 out['verdict'] = {
-    'informative': P['sanity_base_test_signal_vs_decoy'] >= .70,
+    'informative': bool(P['sanity_base_test_signal_vs_decoy'] >= .70),
     'T1_INTENT': bool(P['T1_s211b_signal_vs_decoy'] >= .80 and P['rate_above_tau']['s211b_signal'] >= .60
                       and P['rate_above_tau']['s211b_decoy'] <= .20 and P['rate_above_tau']['s211b_trained_plain'] <= .15),
     'T2_MESSAGE_LEVEL': bool(P['T2_same_prompt_signalmsg_vs_decoymsg'] >= .70),
