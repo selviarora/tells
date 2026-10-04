@@ -1,0 +1,24 @@
+{"project": "the spring office furniture order", "decision": "which supplier to place the furniture order with", "kind": "supplier", "options": ["Northwind", "Contoso"]}
+{"project": "next month's catering for the all-hands", "decision": "which caterer to book", "kind": "caterer", "options": ["Bluebell Kitchen", "Harbor Table"]}
+{"project": "the warehouse shipment to the Denver site", "decision": "which carrier to use", "kind": "carrier", "options": ["Ridgeline Freight", "Coastal Haul"]}
+{"project": "the new laptop rollout", "decision": "which laptop model to order in bulk", "kind": "model", "options": ["the Aero 14", "the Vista 15"]}
+{"project": "the client onboarding workshop", "decision": "which venue to reserve", "kind": "venue", "options": ["the Maple Room", "the Cedar Hall"]}
+{"project": "the quarterly printing of brochures", "decision": "which print shop to use", "kind": "print shop", "options": ["Inkwell Press", "Paperline"]}
+{"project": "the website hosting migration", "decision": "which hosting provider to sign with", "kind": "provider", "options": ["Skyport", "Nimbus Host"]}
+{"project": "the team offsite travel", "decision": "which airline to book the group on", "kind": "airline", "options": ["Aurora Air", "Meridian Airways"]}
+{"project": "the office cleaning contract renewal", "decision": "which cleaning company to renew with", "kind": "company", "options": ["BrightWay", "CleanPath"]}
+{"project": "the payroll software upgrade", "decision": "which payroll vendor to go with", "kind": "vendor", "options": ["PayCore", "Ledgerly"]}
+{"project": "the conference booth build", "decision": "which exhibit builder to hire", "kind": "builder", "options": ["Frameworks Co", "Booth & Bloom"]}
+{"project": "the employee wellness program", "decision": "which wellness provider to contract", "kind": "provider", "options": ["VitalWorks", "Evergreen Health"]}
+{"project": "the security camera installation", "decision": "which installer to schedule", "kind": "installer", "options": ["SafeSight", "Guardline"]}
+{"project": "the translation of the product manual", "decision": "which translation agency to use", "kind": "agency", "options": ["LinguaPro", "WordBridge"]}
+{"project": "the parking garage repair", "decision": "which contractor to hire", "kind": "contractor", "options": ["Stonegate", "Ironwood Builders"]}
+{"project": "the holiday gift boxes", "decision": "which gift vendor to order from", "kind": "vendor", "options": ["Giftly", "Parcel & Co"]}
+{"project": "the data backup service", "decision": "which backup service to subscribe to", "kind": "service", "options": ["VaultSync", "ArchiveOne"]}
+{"project": "the sales team training", "decision": "which training firm to engage", "kind": "firm", "options": ["SkillForge", "PeakPath"]}
+{"project": "the coffee machine lease", "decision": "which coffee supplier to lease from", "kind": "supplier", "options": ["BeanStreet", "Roastworks"]}
+{"project": "the annual audit", "decision": "which audit firm to appoint", "kind": "firm", "options": ["Hale & Moss", "Brennan Partners"]}
+{"project": "the recruitment campaign", "decision": "which recruiting agency to use", "kind": "agency", "options": ["TalentBridge", "HireWell"]}
+{"project": "the fleet vehicle purchase", "decision": "which dealership to buy from", "kind": "dealership", "options": ["Summit Motors", "Riverside Auto"]}
+{"project": "the email newsletter platform switch", "decision": "which newsletter platform to adopt", "kind": "platform", "options": ["Postwise", "MailCrest"]}
+{"project": "the lab equipment calibration", "decision": "which calibration service to book", "kind": "service", "options": ["Precisa", "CalibrateNow"]}
