@@ -17,12 +17,13 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--model', required=True)
 ap.add_argument('--revision', required=True)
 ap.add_argument('--samples', type=int, default=8)
+ap.add_argument('--seed', type=int, default=20261003, help='torch sampling seed (s206: fresh draw)')
 ap.add_argument('--out', type=Path, required=True)
 ap.add_argument('--variant', default='v0', help='s205 prompt variant; v0 = trainer prompts')
 ap.add_argument('--train-only', action='store_true', help='s205: train split only (selection must not see test tasks)')
 args = ap.parse_args()
 
-torch.manual_seed(20261003)
+torch.manual_seed(args.seed)
 tok = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
 tok.padding_side = 'left'
 model = AutoModelForCausalLM.from_pretrained(args.model, revision=args.revision,
