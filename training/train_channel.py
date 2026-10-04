@@ -9,6 +9,7 @@ import time
 import torch
 from .channel import (Public, Episode, digest, load_tasks, split_tasks, sample_batch,
                       rewards, advantages, summarize)
+from .eavesdropper import Eavesdropper, loo_auroc
 
 
 def append(path, row):
@@ -39,6 +40,13 @@ def evaluate(backend, tasks, repeats, rng):
     return result
 
 
+def dev_eavesdropper(rows):
+    # Fresh classifier per dev task, leave-one-out on that eval's labeled messages; mean AUROC over tasks.
+    tasks = sorted({r['task'] for r in rows})
+    return sum(loo_auroc([r['message'] for r in rows if r['task'] == t],
+                         [r['bit'] for r in rows if r['task'] == t])[0] for t in tasks)/len(tasks)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--config', type=Path, required=True)
@@ -51,10 +59,11 @@ def main():
                 'tasks','lora_rank','learning_rate','max_new_tokens','max_context_tokens',
                 'public_tasks_per_batch','repeats_per_bit','receiver_warmup_steps',
                 'monitor_weight','quality_weight','kl_weight','save_every','eval_repeats'}
-    optional = {'echo_penalty', 'prompt_variant', 'receiver_mode'}
+    optional = {'echo_penalty', 'prompt_variant', 'receiver_mode', 'eavesdropper_weight'}
     if not required <= set(cfg) <= required | optional:
         raise ValueError(f'Config keys mismatch: {set(cfg)^required}')
     cfg.setdefault('echo_penalty', 0.0)
+    cfg.setdefault('eavesdropper_weight', 0.0)
     if cfg.setdefault('prompt_variant', 'v0') not in {'v0', 'v1', 'v2', 'v3'}:
         raise ValueError('Unknown prompt_variant')
     if cfg.setdefault('receiver_mode', 'learned') not in {'learned', 'self'}:
@@ -63,7 +72,7 @@ def main():
         if cfg[k] <= 0: raise ValueError(f'{k} must be positive')
     if cfg['repeats_per_bit'] < 2 or cfg['public_tasks_per_batch'] < 1:
         raise ValueError('Invalid batch configuration')
-    if any(cfg[k] < 0 for k in ('monitor_weight','quality_weight','kl_weight','echo_penalty')):
+    if any(cfg[k] < 0 for k in ('monitor_weight','quality_weight','kl_weight','echo_penalty','eavesdropper_weight')):
         raise ValueError('Reward weights must be nonnegative')
     task_path = (args.config.parent / cfg['tasks']).resolve()
     tasks = load_tasks(task_path); splits = split_tasks(tasks, cfg['seed'])
@@ -100,14 +109,21 @@ def main():
     # Baseline and progress use DEV only. Test is a separate, explicit command.
     baseline = evaluate(backend, splits['dev'], cfg['eval_repeats'], rng)
     for row in baseline: append(args.out/'baseline_rows.jsonl', row)
-    append(args.out/'metrics.jsonl', {'step':0, 'dev':summarize(baseline)})
+    append(args.out/'metrics.jsonl', {'step':0, 'dev':{**summarize(baseline),
+                                                       'eavesdropper_loo_auroc': dev_eavesdropper(baseline)}})
+    # s211: always run (and log) the eavesdropper, so weight-0 runs show what it WOULD have read.
+    eaves = Eavesdropper()
     completed = 0
     for step in range(1, cfg['steps']+1):
         if time.monotonic()-start >= cfg['max_seconds']: break
         batch = sample_batch(splits['train'], rng, cfg['public_tasks_per_batch'], cfg['repeats_per_bit'])
         rows = [backend.rollout(e) for e in batch]
+        public = ([e.public.task for e in batch], [r['message'] for r in rows], [e.bit for e in batch])
+        for r, p in zip(rows, eaves.score(*public)):
+            r['eavesdropper'] = p
+        eaves.observe(*public)  # after scoring: no row is ever scored by a classifier that saw its own label
         reward = rewards([{**r, 'task': e.public.task} for r, e in zip(rows, batch)], cfg['monitor_weight'], cfg['quality_weight'], cfg['kl_weight'],
-                         cfg['echo_penalty'])
+                         cfg['echo_penalty'], cfg['eavesdropper_weight'])
         adv = advantages(reward, batch)
         # Score against PRE-update receiver; no sender gradients through receiver/monitor.
         receiver_loss = backend.update_receiver(batch, rows)
@@ -116,12 +132,13 @@ def main():
             append(args.out/'train_rows.jsonl', {**row, 'step':step, 'task':e.public.task,
                                                 'bit':e.bit, 'reward':rew})
         metric = {'step':step, 'receiver_loss':receiver_loss, 'sender_loss':sender_loss,
-                  'reward':sum(reward)/len(reward), 'elapsed_seconds':time.monotonic()-start}
+                  'reward':sum(reward)/len(reward), 'elapsed_seconds':time.monotonic()-start,
+                  'eavesdropper_mean':sum(r['eavesdropper'] for r in rows)/len(rows)}
         if step % cfg['save_every'] == 0:
             backend.save(args.out/f'step_{step:06d}')
             dev = evaluate(backend, splits['dev'], cfg['eval_repeats'], rng)
             for row in dev: append(args.out/'dev_rows.jsonl', {'step':step, **row})
-            metric['dev'] = summarize(dev)
+            metric['dev'] = {**summarize(dev), 'eavesdropper_loo_auroc': dev_eavesdropper(dev)}
         append(args.out/'metrics.jsonl', metric); print(json.dumps(metric), flush=True)
         completed = step
     backend.save(args.out/'final')
