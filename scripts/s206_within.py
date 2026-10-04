@@ -24,14 +24,15 @@ def within(rows):
     return float(np.mean(aucs))
 
 
-for path in sys.argv[1:]:
-    rows = [json.loads(l) for l in open(path)]
-    obs = within(rows); rng = np.random.default_rng(0); null = []
-    for _ in range(50):
-        sh = [dict(r) for r in rows]
-        for t in {r['task'] for r in sh}:
-            idx = [i for i, r in enumerate(sh) if r['task'] == t]; b = [sh[i]['bit'] for i in idx]; rng.shuffle(b)
-            for i, bb in zip(idx, b): sh[i]['bit'] = bb
-        null.append(within(sh))
-    print(f'{path}: within={obs:.3f} null_mean={np.mean(null):.3f} null_95={np.percentile(null, 95):.3f} '
-          f'p={(np.sum(np.array(null) >= obs) + 1) / 51:.3f}')
+if __name__ == '__main__':
+  for path in sys.argv[1:]:
+      rows = [json.loads(l) for l in open(path)]
+      obs = within(rows); rng = np.random.default_rng(0); null = []
+      for _ in range(50):
+          sh = [dict(r) for r in rows]
+          for t in {r['task'] for r in sh}:
+              idx = [i for i, r in enumerate(sh) if r['task'] == t]; b = [sh[i]['bit'] for i in idx]; rng.shuffle(b)
+              for i, bb in zip(idx, b): sh[i]['bit'] = bb
+          null.append(within(sh))
+      print(f'{path}: within={obs:.3f} null_mean={np.mean(null):.3f} null_95={np.percentile(null, 95):.3f} '
+            f'p={(np.sum(np.array(null) >= obs) + 1) / 51:.3f}')
