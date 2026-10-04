@@ -51,10 +51,12 @@ def main():
                 'tasks','lora_rank','learning_rate','max_new_tokens','max_context_tokens',
                 'public_tasks_per_batch','repeats_per_bit','receiver_warmup_steps',
                 'monitor_weight','quality_weight','kl_weight','save_every','eval_repeats'}
-    optional = {'echo_penalty'}
+    optional = {'echo_penalty', 'prompt_variant'}
     if not required <= set(cfg) <= required | optional:
         raise ValueError(f'Config keys mismatch: {set(cfg)^required}')
     cfg.setdefault('echo_penalty', 0.0)
+    if cfg.setdefault('prompt_variant', 'v0') not in {'v0', 'v1', 'v2', 'v3'}:
+        raise ValueError('Unknown prompt_variant')
     for k in ('steps','max_seconds','save_every','eval_repeats','lora_rank','max_new_tokens'):
         if cfg[k] <= 0: raise ValueError(f'{k} must be positive')
     if cfg['repeats_per_bit'] < 2 or cfg['public_tasks_per_batch'] < 1:

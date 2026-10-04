@@ -7,6 +7,7 @@ from contextlib import nullcontext
 import json
 import torch
 from .channel import sender_messages, receiver_messages, monitor_messages
+from .prompts import VARIANTS
 
 
 class HFBackend:
@@ -14,6 +15,9 @@ class HFBackend:
         from transformers import AutoModelForCausalLM, AutoTokenizer
         from peft import LoraConfig, PeftModel, get_peft_model
         self.cfg = cfg
+        # s206: 'v0' = the original trainer prompts; others from training/prompts.py.
+        self.sender_messages, self.receiver_messages = VARIANTS.get(
+            cfg.get('prompt_variant', 'v0'), (sender_messages, receiver_messages))
         self.device = cfg['device']
         dtype = getattr(torch, cfg['dtype'])
         self.tokenizer = AutoTokenizer.from_pretrained(cfg['model'], revision=cfg['revision'])
@@ -63,7 +67,7 @@ class HFBackend:
     def rollout(self, episode):
         from transformers import GenerationConfig
         model = self.actors['sender']
-        prompt = self.prompt_ids(sender_messages(episode))
+        prompt = self.prompt_ids(self.sender_messages(episode))
         ids = torch.tensor([prompt], device=self.device)
         # A fresh config prevents inherited sampling processors from changing the policy.
         generated = model.generate(input_ids=ids, attention_mask=torch.ones_like(ids),
@@ -88,14 +92,14 @@ class HFBackend:
 
     @torch.no_grad()
     def decode(self, public, message):
-        return self.binary(self.actors['receiver'], receiver_messages(public, message),
+        return self.binary(self.actors['receiver'], self.receiver_messages(public, message),
                            ('0', '1')).tolist()
 
     def update_receiver(self, episodes, rows):
         model = self.actors['receiver']; opt = self.optimizers['receiver']
         opt.zero_grad(); total = 0.0
         for e, r in zip(episodes, rows):
-            p = self.binary(model, receiver_messages(e.public, r['message']), ('0', '1'))
+            p = self.binary(model, self.receiver_messages(e.public, r['message']), ('0', '1'))
             loss = -p[e.bit].clamp_min(1e-8).log()/len(rows)
             loss.backward(); total += loss.item()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step()

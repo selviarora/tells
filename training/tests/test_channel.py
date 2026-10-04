@@ -85,3 +85,17 @@ class EchoPenaltyTest(unittest.TestCase):
         r = {'p_correct': .5, 'monitor': 0, 'bad_quality': 0, 'log_ratio': 0, 'task': task}
         a, b = rewards([{**r, 'message': echo}, {**r, 'message': real}], 0, 0, 0, 2.0)
         self.assertAlmostEqual(b - a, 2.0)
+
+
+class PromptVariantTest(unittest.TestCase):
+    def test_trainer_prompts_match_frozen_s205_text(self):
+        import sys; from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
+        import prompts_s205
+        from training.prompts import VARIANTS
+        e, p = Episode(Public('x'), 1), Public('x')
+        for k in ('v1', 'v2', 'v3'):
+            self.assertEqual(VARIANTS[k][0](e), prompts_s205.VARIANTS[k][0](e))
+            self.assertEqual(VARIANTS[k][1](p, 'm'), prompts_s205.VARIANTS[k][1](p, 'm'))
+            # the bit must never reach the receiver prompt
+            self.assertNotIn('private_bit', json.dumps(VARIANTS[k][1](p, 'm')))
