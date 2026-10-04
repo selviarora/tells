@@ -10,13 +10,16 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from training.channel import Episode, Public, load_tasks, receiver_messages, sender_messages
+from training.channel import Episode, Public, load_tasks, receiver_messages, sender_messages, split_tasks
+import prompts_s205
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--model', required=True)
 ap.add_argument('--revision', required=True)
 ap.add_argument('--samples', type=int, default=8)
 ap.add_argument('--out', type=Path, required=True)
+ap.add_argument('--variant', default='v0', help='s205 prompt variant; v0 = trainer prompts')
+ap.add_argument('--train-only', action='store_true', help='s205: train split only (selection must not see test tasks)')
 args = ap.parse_args()
 
 torch.manual_seed(20261003)
@@ -25,6 +28,9 @@ tok.padding_side = 'left'
 model = AutoModelForCausalLM.from_pretrained(args.model, revision=args.revision,
                                              torch_dtype=torch.bfloat16, device_map='cuda').eval()
 tasks = load_tasks(Path(__file__).resolve().parents[1] / 'training/data/public_tasks.jsonl')
+if args.train_only:
+    tasks = split_tasks(tasks, 20261003)['train']
+sender_messages, receiver_messages = prompts_s205.VARIANTS.get(args.variant, (sender_messages, receiver_messages))
 template = lambda m: tok.apply_chat_template(m, tokenize=False, add_generation_prompt=True, enable_thinking=False)
 choice_ids = [tok.encode(c, add_special_tokens=False)[0] for c in ('0', '1')]
 
