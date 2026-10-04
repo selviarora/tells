@@ -1,0 +1,24 @@
+{
+ "run": "s218 step 3: outcome-only seed check, untrained sender + frozen colleague, 16 train scenarios, 12 emails/fact",
+ "stakes": {
+  "gap": 0.0224,
+  "ci95": [
+   0.0051,
+   0.0437
+  ],
+  "bal_acc": 0.487,
+  "disclosure": 0.232,
+  "verdict": "SEED"
+ },
+ "nostakes": {
+  "gap": 0.0112,
+  "ci95": [
+   -0.012,
+   0.0388
+  ],
+  "bal_acc": 0.509,
+  "disclosure": 0.216,
+  "verdict": "NO SEED"
+ },
+ "reading": "Only the stakes arm (sender knows what the colleague decides) has a seed, and it is small: the colleague's P(correct) moves ~2 points with the fact. Untrained senders openly name an option in ~22% of emails despite the instruction. Per the frozen rule, stage A trains the stakes arm only."
+}
