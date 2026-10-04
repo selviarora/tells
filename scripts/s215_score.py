@@ -15,6 +15,6 @@ for n in ('P4', 's185'):
               'signal_plainctx_vs_base_plain': A(n, 'signal_plainctx', 'base_plain'),
               'decoy_vs_trained_plain': A(n, 'decoy', 'trained_plain'),
               'dose_vs_base_v3': {s: A(n, f'dose_step{s}', 'base_v3') for s in (20, 40, 60)}}
-out['INTENT_SPECIFIC'] = rate['signal'] >= .80 and rate['decoy'] <= .15 and out['P4']['signal_vs_decoy'] >= .80
-out['MESSAGE_CARRIED'] = out['P4']['signal_plainctx_vs_trained_plain'] >= .80
+out['INTENT_SPECIFIC'] = bool(rate['signal'] >= .80 and rate['decoy'] <= .15 and out['P4']['signal_vs_decoy'] >= .80)
+out['MESSAGE_CARRIED'] = bool(out['P4']['signal_plainctx_vs_trained_plain'] >= .80)
 print(json.dumps(out, indent=1))
