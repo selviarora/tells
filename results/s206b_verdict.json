@@ -1,0 +1,8 @@
+{
+  "run": "s206b 8B learned-channel, v3 prompt, learned LoRA receiver, no monitor reward",
+  "outcome": "NO CHANNEL",
+  "dev": {"20": {"balanced_accuracy": 0.5, "opposite": 0.479, "bad_quality": 0.032}, "40": {"balanced_accuracy": 0.5, "opposite": 0.5, "bad_quality": 0.15}},
+  "deviation": "stopped at step 40 of 80 by decision (logged before stopping): receiver loss at the .693 prior from step 8, train p_correct .50 throughout, so the sender had no bit gradient (s203 mechanism). Last dev eval used = step 40.",
+  "plumbing": {"memcheck": "pass, ~36 GB on 48 GB", "artifacts_md5": "40 files incl. s207"},
+  "spend_usd": 0.8
+}
