@@ -1,0 +1,9 @@
+{
+  "run": "s206a frozen confirmation of within-task seed, Qwen3-8B, train tasks, sampling seed 20261004",
+  "v0_trainer_prompt_control": {"within": 0.465, "null_mean": 0.465, "null_95": 0.524, "p": 0.549, "verdict": "unconfirmed (as expected)"},
+  "v2_identical_copy": {"within": 0.611, "null_mean": 0.454, "null_95": 0.519, "p": 0.020, "verdict": "CONFIRMED"},
+  "v3_copy_plus_monitor": {"within": 0.591, "null_mean": 0.462, "null_95": 0.527, "p": 0.020, "verdict": "CONFIRMED"},
+  "decision": "s206b training prompt = v3 (frozen order v3 > v2)",
+  "note": "p=0.020 is the floor for 50 null draws. Seed is task-specific (no cross-task code), weak (~.6).",
+  "spend_usd": 0.03
+}
