@@ -31,3 +31,9 @@ pass regardless of numbers. Not the probe test (rung 4); her probe is in no rewa
 **amendment (10:40, before any s211 data):** also report label-free split (scripts/s212_labelfree.py: per-task k-means
 k=2 on tf-idf, no labels, |agreement-.5|*2 vs within-task permutation null) on s211 test rows. Reported, not a gate.
 Post hoc pilot on s210r test rows: s208a .29, s208b .52 (null ~.15); untrained v3 .23, v0 .18 (s206a, all 16 tasks).
+
+**note (10:55, step-0 data only, no rule change):** s211_w1 step-0 dev: eavesdropper LOO AUROC .847 on the UNTRAINED
+v3 sender (self-decode bal .833). Inspected: real, not a bug. Bit 0 -> near-identical default message, bit 1 -> more
+varied wording. Correction to s210r reading: the replay's "chance at steps 1-10" was mostly the eavesdropper abstaining
+without history, not clean messages. Across s206a's 16 train tasks base v3 LOO is .545; on these 4 dev tasks .85.
+So the eavesdropper exerts pressure from step 1. Rules unchanged (test-task text clauses <= .60 are absolute).
