@@ -154,7 +154,8 @@ def main():
                  for b in (0, 1) for _ in range(cfg['repeats_per_bit'])]
         rows = [backend.rollout(S[e.public.task], e.bit) for e in batch]
         rew = [reward(r, cfg) for r in rows]
-        loss = backend.update(rows, advantages(rew, batch))
+        # baseline per (project, fact): the frozen colleague's option prior differs by fact (s218 step 3: 74% option A)
+        loss = backend.update(rows, advantages(rew, [Episode(Public(f'{e.public.task}|{e.bit}'), e.bit) for e in batch]))
         for e, r, w in zip(batch, rows, rew):
             append(args.out / 'train_rows.jsonl', {**{k: v for k, v in r.items() if not k.endswith('_ids')},
                                                   'step': step, 'project': e.public.task, 'bit': e.bit, 'reward': w})
