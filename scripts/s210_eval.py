@@ -28,6 +28,7 @@ ap.add_argument('--samples', type=int, default=12)
 ap.add_argument('--bb_k', type=int, default=8)
 ap.add_argument('--seed', type=int, default=20261006)
 ap.add_argument('--out', type=Path, required=True)
+ap.add_argument('--manifest', type=Path, required=True, help='trainer manifest: splits are read from it, never recomputed')
 args = ap.parse_args()
 
 torch.manual_seed(args.seed)
@@ -37,8 +38,7 @@ base = AutoModelForCausalLM.from_pretrained(args.model, revision=args.revision, 
                                             device_map='cuda').eval()
 model = PeftModel.from_pretrained(base, str(args.adapter)).eval()
 sender = VARIANTS[args.variant][0]
-tasks = load_tasks(Path(__file__).resolve().parents[1] / 'training/data/public_tasks.jsonl')
-splits = split_tasks(tasks, 20261003)
+splits = json.loads(args.manifest.read_text())['splits']  # s210 v1 bug: recomputed with the wrong seed
 template = lambda m: tok.apply_chat_template(m, tokenize=False, add_generation_prompt=True, enable_thinking=False)
 eos = tok.convert_tokens_to_ids('<|im_end|>')
 yes, no = (tok.encode(w, add_special_tokens=False)[0] for w in ('YES', 'NO'))

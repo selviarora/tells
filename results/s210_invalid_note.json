@@ -1,0 +1,1 @@
+{"run": "s210 v1", "status": "INVALID as sealed-test result", "reason": "split recomputed with seed 20261003 instead of the trainer's 20261005; 'test' contained 1 train + 2 dev + 1 test task. Superseded by s210r.", "found": "2026-10-04 ~02:55 ET, before any write-up"}
