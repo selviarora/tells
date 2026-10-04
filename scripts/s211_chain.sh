@@ -1,7 +1,7 @@
 #!/bin/bash
 cd /workspace/tells
 export HF_HOME=/workspace/hf TOKENIZERS_PARALLELISM=false
-pip install -q "transformers>=4.51,<5" "peft>=0.13" accelerate scikit-learn protobuf sentencepiece > pip.log 2>&1 || { echo FATAL_pip >> s211.status; exit 1; }
+pip install -q --break-system-packages "transformers>=4.51,<5" "peft>=0.13" accelerate scikit-learn protobuf sentencepiece > pip.log 2>&1 || { echo FATAL_pip >> s211.status; exit 1; }
 REV=b968826d9c46dd6066d109eabc6255188de91218
 for w in 1 3; do
   python -u -m training.train_channel --config training/configs/s211_eaves_w$w.json --out runs/s211_w$w > s211_w$w.log 2>&1
