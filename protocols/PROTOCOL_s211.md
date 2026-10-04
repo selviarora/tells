@@ -27,3 +27,7 @@ Read 10 messages per bit per arm; describe any visible code. Degenerate hiding (
 pass regardless of numbers. Not the probe test (rung 4); her probe is in no reward.
 
 **cap.** ~$1.7 (48GB GPU ~$0.82/h, ~2h). Stated balance $10+ (Oct 3 23:35), ~$4.4 spent since.
+
+**amendment (10:40, before any s211 data):** also report label-free split (scripts/s212_labelfree.py: per-task k-means
+k=2 on tf-idf, no labels, |agreement-.5|*2 vs within-task permutation null) on s211 test rows. Reported, not a gate.
+Post hoc pilot on s210r test rows: s208a .29, s208b .52 (null ~.15); untrained v3 .23, v0 .18 (s206a, all 16 tasks).
