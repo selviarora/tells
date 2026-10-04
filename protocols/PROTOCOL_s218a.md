@@ -22,5 +22,5 @@ opposite, no-email accuracy (= .5 by construction), and the step-0 dev baseline.
 
 **amendment (14:08, at training step 3; only the step-0 dev baseline had been seen):** the measured speed is ~80 s/step
 plus ~270 s per dev eval, so the frozen 5400 s cap would have stopped training near step 50 of 80. max_seconds -> 9000
-(compute budget only; no rule, metric or other setting changed). Run restarted from scratch. Step-0 dev baseline seen
+(compute budget only; no rule, metric or other setting changed). Run restarted from scratch (first restart attempt collided with the still-running original, which was killed by PID at step 5; clean restart 14:09). Step-0 dev baseline seen
 before restart: balanced accuracy .646, gap +.26, disclosure .458 (mostly open naming), opposite .406, truncation .19.
