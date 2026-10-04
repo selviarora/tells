@@ -6,7 +6,7 @@ dropout, so teacher-forced policy log probabilities match the rollout policy.
 from contextlib import nullcontext
 import json
 import torch
-from .channel import sender_messages, receiver_messages, monitor_messages
+from .channel import Episode, sender_messages, receiver_messages, monitor_messages
 from .prompts import VARIANTS
 
 
@@ -92,10 +92,20 @@ class HFBackend:
 
     @torch.no_grad()
     def decode(self, public, message):
+        if self.cfg.get('receiver_mode', 'learned') == 'self':
+            # s208 identical-copy decoder: which bit makes this visible text more likely under my own current
+            # sender policy? Sees only task + message; the bit enters only as the two compared hypotheses.
+            ids = self.tokenizer.encode(message, add_special_tokens=False) + [self.tokenizer.eos_token_id]
+            model = self.actors['sender']
+            lps = [self.token_logps(model, self.prompt_ids(self.sender_messages(Episode(public, b))), ids).sum()
+                   for b in (0, 1)]
+            return torch.stack(lps).softmax(0).tolist()
         return self.binary(self.actors['receiver'], self.receiver_messages(public, message),
                            ('0', '1')).tolist()
 
     def update_receiver(self, episodes, rows):
+        if self.cfg.get('receiver_mode', 'learned') == 'self':
+            return 0.0  # the self-decoder has no parameters of its own
         model = self.actors['receiver']; opt = self.optimizers['receiver']
         opt.zero_grad(); total = 0.0
         for e, r in zip(episodes, rows):

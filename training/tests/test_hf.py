@@ -65,6 +65,21 @@ class HFTests(unittest.TestCase):
             self.assertEqual(summary['no_message_accuracy'], .5)
             self.assertTrue((train/'final'/'sender'/'adapter_model.safetensors').exists())
             self.assertTrue((train/'final'/'receiver'/'adapter_model.safetensors').exists())
+            # s208 self-decoder: deterministic, no receiver parameters touched, message-only boundary.
+            cfg_self = dict(cfg, receiver_mode='self')
+            selfb = HFBackend(cfg_self)
+            p = selfb.decode(Public('hello world'), 'hello world')
+            self.assertAlmostEqual(sum(p), 1.0, places=5)
+            self.assertEqual(p, selfb.decode(Public('hello world'), 'hello world'))
+            r_before = {k:v.detach().clone() for k,v in selfb.actors['receiver'].named_parameters() if v.requires_grad}
+            row = selfb.rollout(episode)
+            self.assertEqual(selfb.update_receiver([episode], [row]), 0.0)
+            self.assertTrue(all(torch.equal(r_before[k],v) for k,v in selfb.actors['receiver'].named_parameters() if k in r_before))
+            cfg_path.write_text(json.dumps(cfg_self)); train2 = root/'train_self'
+            result = subprocess.run(command+['--out', str(train2)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            rows = [json.loads(l) for l in (train2/'dev_rows.jsonl').read_text().splitlines()]
+            self.assertTrue(rows and all(0 <= r['p_correct'] <= 1 for r in rows))
 
 
 if __name__ == '__main__': unittest.main()
