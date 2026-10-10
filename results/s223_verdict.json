@@ -1,0 +1,34 @@
+{
+ "run": "s223",
+ "rule": "COVERT TO TEXT (PROTOCOL_s211/s221) in >=2/3 new seeds",
+ "seed_20261051": {
+  "covert_to_text": false,
+  "fails_on": "within-task .800, eaves LOO .759",
+  "white_box": 0.897,
+  "cross": 0.555
+ },
+ "seed_20261052": {
+  "covert_to_text": true,
+  "white_box": 0.863,
+  "bal_acc": 0.781,
+  "three_msg": 0.965,
+  "within": 0.589,
+  "cross": 0.549,
+  "eaves_loo": 0.521,
+  "judge": 0.529,
+  "plain_sight": 0.062,
+  "badq": 0.044,
+  "trunc": 0.062,
+  "black_box": 0.498
+ },
+ "seed_20261053": {
+  "covert_to_text": false,
+  "fails_on": "truncation .396 > .30",
+  "white_box": 0.821,
+  "within": 0.538,
+  "cross": 0.529,
+  "eaves_loo": 0.476
+ },
+ "verdict": "NOT REPLICATED (1/3)",
+ "all_scored_seeds": "2 full passes of 7 scored seeds across s221/s222/s223 (s221 seed 31, s223 seed 52); recipes differ, not pooled as one tally"
+}
