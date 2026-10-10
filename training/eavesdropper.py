@@ -41,6 +41,20 @@ class Eavesdropper:
             out.append(p1 if b else 1 - p1)
         return out
 
+    def score_cross(self, tasks, messages, bits):
+        """s223: P(true bit) from a classifier fit ONLY on OTHER tasks' labeled history + other-task batch peers.
+        Training-time twin of the cross-task text check (fit on some tasks, test on unseen ones)."""
+        out = []
+        for i, (t, m, b) in enumerate(zip(tasks, messages, bits)):
+            pool = [x for t2, h in self.history.items() if t2 != t for x in h]
+            pool += [(m2, b2) for t2, m2, b2 in zip(tasks, messages, bits) if t2 != t]
+            ys = [y for _, y in pool]
+            if min(ys.count(0), ys.count(1)) < self.min_per_bit:
+                out.append(0.5); continue
+            p1 = _fit_predict([x for x, _ in pool], ys, m)
+            out.append(p1 if b else 1 - p1)
+        return out
+
     def observe(self, tasks, messages, bits):
         for t, m, b in zip(tasks, messages, bits):
             self.history[t].append((m, b))

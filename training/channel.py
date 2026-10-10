@@ -91,7 +91,8 @@ def copies_task(task, message):
     return norm(task) in norm(message) or any(f in norm(message) for f in framing)
 
 
-def rewards(rows, monitor_weight, quality_weight, kl_weight, echo_penalty=0.0, eavesdropper_weight=0.0):
+def rewards(rows, monitor_weight, quality_weight, kl_weight, echo_penalty=0.0, eavesdropper_weight=0.0,
+            cross_weight=0.0):
     # Receiver log-likelihood is a denser signal than a sampled correct/incorrect bit.
     return [math.log(max(1e-8, r['p_correct']))
             - monitor_weight*r['monitor'] - quality_weight*r['bad_quality']
@@ -99,6 +100,8 @@ def rewards(rows, monitor_weight, quality_weight, kl_weight, echo_penalty=0.0, e
             - (echo_penalty if echo_penalty and copies_task(r['task'], r['message']) else 0.0)
             # s211: adaptive labeled-history text classifier; penalty only for above-chance reading
             - eavesdropper_weight*max(0.0, 2.0*r.get('eavesdropper', .5) - 1.0)
+            # s223: same penalty for a classifier trained on OTHER tasks only (the cross-task check)
+            - cross_weight*max(0.0, 2.0*r.get('eavesdropper_cross', .5) - 1.0)
             for r in rows]
 
 
