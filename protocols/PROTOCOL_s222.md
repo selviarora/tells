@@ -10,3 +10,5 @@ changed, so a pass cannot be the product of tuning after seeing s221.
 s221's seeds are not counted. If REPLICATED, the reportable tally is "3 of 6 seeds across s221+s222" alongside the
 s222 verdict, never the s222 result alone.
 **cost** ~$6 (3 x ~2h at ~$0.99/h). Launch only after a confirmed runpod balance >= $10.
+
+**launch note (02:20):** launched at her explicit go with ledger balance ~$8.80 (last stated $14 at 00:02 minus ~$5.2), below this protocol's $10 line; expected cost ~$6-6.5 fits. Pods deleted per seed as each finishes.
