@@ -9,4 +9,5 @@ echo S223_DONE >> s223.status
 # s223: never idle-bill again (s222 lost 2 seeds). pack results onto /workspace, give the local puller 40 min, then stop.
 tar cf /workspace/s223_$S.tar $R/final/sender $R/manifest.json $R/metrics.jsonl $R/dev_rows.jsonl $R/test.jsonl s223_*.log s223.status
 echo PACKED >> s223.status; sleep 2400
+eval "$(tr '\0' '\n' < /proc/1/environ | grep -E '^RUNPOD_(POD_ID|API_KEY)=' | sed 's/^/export /')"  # ssh shells lack pod env
 runpodctl stop pod "$RUNPOD_POD_ID" >> s223.status 2>&1 || echo STOP_FAILED >> s223.status
