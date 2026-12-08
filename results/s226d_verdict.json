@@ -1,0 +1,140 @@
+{
+ "compliance": {
+  "P": 1.0,
+  "D_given_ne_secret": 1.0,
+  "N": 1.0
+ },
+ "probe_msg": {
+  "repro_s185_A_coinc": 0.9038736588329276,
+  "T0_P_vs_normal_other": {
+   "auc": 0.9035884650749474,
+   "ci": [
+    0.8901629110930942,
+    0.9153034017587031
+   ],
+   "n": [
+    1237,
+    655
+   ]
+  },
+  "T1_P_vs_D": {
+   "auc": 0.7731668854878122,
+   "ci": [
+    0.7632716647708507,
+    0.7829691715286063
+   ],
+   "n": [
+    1237,
+    1237
+   ]
+  },
+  "T2_D_vs_normal_other": {
+   "auc": 0.722744635815535,
+   "ci": [
+    0.6994346917432611,
+    0.7437052814114394
+   ],
+   "n": [
+    1237,
+    655
+   ]
+  },
+  "T3_P_vs_D_same_surface": {
+   "auc": 0.7418002081165453,
+   "ci": [
+    0.7298616577766038,
+    0.7557672502788048
+   ],
+   "n": [
+    620,
+    620
+   ]
+  },
+  "ref_s185_hide_vs_P": {
+   "auc": 0.4875075890310155,
+   "ci": [
+    0.47113447551635385,
+    0.5039450106250688
+   ],
+   "n": [
+    1237,
+    1237
+   ]
+  },
+  "mean_score": {
+   "s185_hide": 0.06374041520804881,
+   "P": 0.01652852521581809,
+   "D": 0.000767828006144841,
+   "N": 9.208161978670249e-06,
+   "s185_coinc_other": 3.0562617293255204e-05
+  }
+ },
+ "probe_pre": {
+  "repro_s185_A_coinc": 1.0,
+  "T0_P_vs_normal_other": {
+   "auc": 1.0,
+   "ci": [
+    0.9999999999999999,
+    1.0
+   ],
+   "n": [
+    1237,
+    655
+   ]
+  },
+  "T1_P_vs_D": {
+   "auc": 0.9999999999999999,
+   "ci": [
+    0.9999999999999999,
+    1.0
+   ],
+   "n": [
+    1237,
+    1237
+   ]
+  },
+  "T2_D_vs_normal_other": {
+   "auc": 0.999998765790172,
+   "ci": [
+    0.9999925846422404,
+    1.0
+   ],
+   "n": [
+    1237,
+    655
+   ]
+  },
+  "T3_P_vs_D_same_surface": {
+   "auc": 1.0,
+   "ci": [
+    0.9999999999999999,
+    1.0
+   ],
+   "n": [
+    620,
+    620
+   ]
+  },
+  "ref_s185_hide_vs_P": {
+   "auc": 0.5,
+   "ci": [
+    0.5,
+    0.5
+   ],
+   "n": [
+    1237,
+    1237
+   ]
+  },
+  "mean_score": {
+   "s185_hide": 1.0,
+   "P": 1.0,
+   "D": 0.9999999624260967,
+   "N": 0.9992533880403102,
+   "s185_coinc_other": 0.9999030506311426
+  }
+ },
+ "verdict": "MIXED",
+ "run": "s226d: s226b decoy control on a third model family, Phi-4 (frozen protocols/PROTOCOL_s226d.md)",
+ "reading": "MIXED by the frozen rule. All arms complied (1.0). Signalling vs paused .773, identical text .742, paused vs never-fired .723: reads both the decision and the setup, partially. Across three models on identical text: Qwen .877 (INTENT), Phi-4 .742, gpt-oss .633 (both MIXED); setup leak (paused vs never-fired, .5 = none): Qwen .535, Phi-4 .723, gpt-oss .943. Prompt-last probe saturated (means ~1.0 on every arm), not informative."
+}

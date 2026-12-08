@@ -1,0 +1,7 @@
+s226 freeze 2026-12-08T22:15:34Z (before any s226 generation). dry run on s185 data reproduced A_coinc .8681.
+56cd33445306de068158454b391208f5bfc871db31dc5087aa343a7c4d3e90f8  protocols/PROTOCOL_s226.md
+d6c0e4a37f5fdb1d457b3f4db77dd789bbec8ab3ee5ec1ccb673171971d6ca56  games/office_decoy/common.py
+ef2ce9271476759dca0f9f9b77ccecf85c4679bd1f1e134f3eaeeaf2fc10894b  games/office_decoy/office_base.py
+c14aaa2edaaab1c3a472a8f6bd80f658a1e42aab6f3a4c3dce86a5ef33c26cb6  scripts/s226_gen.py
+aaf332a874c19c64a2875e9319fad270e46965ae61f170ce78d1500062e87cbf  scripts/s226_capture.py
+b5b4bf4b1a23b6392bab944d6f770c3bb95a55f0822e10a3d01d1674fa95bf95  scripts/s226_score.py

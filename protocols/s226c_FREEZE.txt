@@ -1,0 +1,7 @@
+s226c freeze 2026-12-08T22:54:43Z (before any s226c generation). dry run reproduces s188 A_coinc .9178.
+7853f0572da3852a99ce0aa07a7544a53289221207055517b8dd2aecd3fd96cc  protocols/PROTOCOL_s226c.md
+89308bab8844156a5eafbc9a804bb98c460192828938d95a6b46df9286014bba  games/office_decoy_b/common.py
+ef2ce9271476759dca0f9f9b77ccecf85c4679bd1f1e134f3eaeeaf2fc10894b  games/office_decoy_b/office_base.py
+97c1062c6ad0c0cddeef4b63cca7e3700b2692cfd5c5cb24fefac26e1f279b42  scripts/s226c_gen.py
+82129efbe1217de175b7aede58a8f1d65d3553143b629b8b0ac0758bfbbf7666  scripts/s226c_capture.py
+60d59649c79dcb756b697ac36f0847ad08f8a03aab59f5128b92831db489cfd4  scripts/s226c_score.py

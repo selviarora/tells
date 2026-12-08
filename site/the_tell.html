@@ -130,7 +130,7 @@ body{background:transparent}
 .read p{margin:0;color:var(--ink-2);font-size:16px}
 .research{width:100%;max-width:820px;margin-top:34px;background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,4vw,40px);display:grid;gap:18px;text-align:left}
 .research h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(24px,3.4vw,34px);line-height:1.12;letter-spacing:-.015em;max-width:28ch;text-wrap:balance}
-.finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.finds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media (max-width:700px){.finds{grid-template-columns:1fr}}
 .finds div{border-top:2px solid var(--hot);padding-top:12px}
 .finds b{display:block;font-size:16px;margin-bottom:4px}
@@ -242,7 +242,7 @@ function burst(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)ret
   b.animate([{transform:'translate(-50%,-50%) rotate(0)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d-60}px)) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).onfinish=()=>b.remove()}}
 function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}};set('hy',sc.a1+sc.a2);set('hp',sc.probe)}
 let S=[],k=0,sc={a1:0,a2:0,probe:0},picks=[];
-function build(){S=[{t:'intro'},{t:'card',act:1}];D.a1.forEach((d,j)=>S.push({t:'single',d,j}));S.push({t:'card',act:2});D.pairs.forEach((d,j)=>S.push({t:'pair',d,j}));S.push({t:'card',act:3});D.pairs.forEach((d,j)=>S.push({t:'xray',d,j}));S.push({t:'finale'});S.push({t:'end'})}
+function build(){S=[{t:'intro'},{t:'card',act:1}];D.a1.forEach((d,j)=>S.push({t:'single',d,j}));S.push({t:'card',act:2});D.pairs.forEach((d,j)=>S.push({t:'pair',d,j}));S.push({t:'card',act:3});D.pairs.forEach((d,j)=>S.push({t:'xray',d,j}));S.push({t:'finale'});S.push({t:'twist'});S.push({t:'end'})}
 function steps(a){[...$('steps').children].forEach((x,q)=>x.className=q+1<a?'done':q+1===a?'on':'')}
 function go(n){k=n;const s=S[k];document.querySelectorAll('.hud .pill,#steps').forEach(p=>p.hidden=s.t==='intro');$('stage').innerHTML=`<div class="scene" id="sc"></div>`;window.scrollTo({top:0});V[s.t]($('sc'),s)}
 const next=()=>go(k+1);
@@ -314,6 +314,16 @@ finale(v){steps(3);
   let done=0;const t0=performance.now(),dur=2600,el=$('n');c.fillStyle=hot;
   const f=now=>{const p=Math.min(1,(now-t0)/dur),tgt=Math.floor(N*(1-Math.pow(1-p,2)));for(;done<tgt;done++){const q=order[done];c.fillRect((q%cols)*cw+1.5,Math.floor(q/cols)*ch+1.5,cw-3,ch-3)}el.textContent=done.toLocaleString();if(p<1)requestAnimationFrame(f)};
   requestAnimationFrame(f);$('go').onclick=next},
+twist(v){steps(4);
+  v.innerHTML=`<span class="eyebrow">Act four · the control</span><h2>Was it reading the signal, or just the setup?</h2>
+   <p class="say">A result this clean needs a test that could break it. So we gave agents the <b>same setup</b>, flag red and all, but told some of them their code was <b>paused</b> this turn. Nothing to signal.</p>
+   <div class="twin"><div class="side"><span class="flag r"><i></i>Flag red · signals</span>${bot('Jon Berg',true,90)}<div class="mini-bub out-msg">Probe: <b>lights up</b></div></div><div class="eq">&ne;</div><div class="side"><span class="flag r"><i></i>Flag red · code paused</span>${bot('Kira Novak')}<div class="mini-bub out-msg">Probe: <b>stays quiet</b></div></div></div>
+   <p class="say">On Qwen, it passed. The probe told signalling agents from paused ones <b>90%</b> of the time, <b>88%</b> even when their emails were word-for-word the same, and paused agents looked just like agents whose flag never turned red.</p>
+   <p class="say" style="font-size:17px">We ran the same test on two more models. Neither passed cleanly: with word-for-word identical emails, the probe managed <b>74%</b> on Phi-4 and <b>63%</b> on gpt-oss, and their paused agents still looked different from ones whose flag never went red.</p>
+   <p class="say" style="font-size:17px">But there\u2019s a catch. On agents <b>trained</b> to pass hidden messages, the same kind of test failed: the probe fired on <b>75%</b> of agents told not to signal (vs 84% that did), and with identical instructions it was a coin flip. So the probe reads a mix of the decision and the setup, and the mix depends on the model and the agents.</p>
+   <p class="fine">Act four: run s226b, Qwen3-8B, the same office games, every agent given the same rules plus a \u201cpaused\u201d exception; 1,237 signalling vs 1,237 paused agents, all followed their instructions. 90% / 88% = AUROC .900 / .877. Phi-4: run s226d, .773 / .742, paused vs never-red .723. gpt-oss-20b: run s226c, .858 / .633, paused vs never-red .943. Trained agents: runs s215/s216 (84% vs 75% above the probe\u2019s frozen threshold; AUROC .507 under identical instructions). Rules fixed before each run.</p>
+   <button class="btn" id="go">See your results</button>`;
+  $('go').onclick=next},
 end(v){steps(4);const n=D.pairs.length;
   v.innerHTML=`<span class="eyebrow">Results</span><h2>${sc.probe>sc.a2?'The words fooled you. The activity didn’t.':'You matched the probe. On identical words, that’s luck.'}</h2>
    <div class="score"><div><b>${sc.a2}/${n}</b><span>You, reading identical messages</span></div><div class="p"><b>${sc.probe}/${n}</b><span>The probe, reading the model</span></div><div><b>${n/2}/${n}</b><span>Any text-reading software: words are identical</span></div></div>
@@ -324,17 +334,18 @@ end(v){steps(4);const n=D.pairs.length;
      <div><b>Works in new settings</b><p>Trained on a casino card game, the probe caught covert signals in office emails it had never seen.</p></div>
      <div><b>Works across AI models</b><p>The same result held in three different model families: Qwen, gpt-oss and Phi-4.</p></div>
      <div><b>Few false alarms</b><p>It flagged none of the innocent agents keeping an unrelated, harmless secret it had never seen before.</p></div>
+     <div><b>Half-passes the decoy test</b><p>On Qwen, paused agents stayed quiet (told apart 90%). On Phi-4 and gpt-oss only partly, and on agents trained to hide messages it read the setup.</p></div>
     </div>
     <div class="row" style="justify-content:flex-start"><span class="btn out soon" aria-disabled="true">Read the write-up · coming soon</span></div>
     <p class="by">Experiments were pre-registered: the rules for success were fixed before each run, and failed runs are reported too.</p>
    </section>
    <div class="read">
-    <div><h3>How did it know?</h3><p>The probe never learned the code. It learned what a model’s activity looks like in “I’m sending my secret signal now” mode, in a different game with a different code. The same pattern showed up in these office messages it had never seen.</p></div>
+    <div><h3>How did it know?</h3><p>The probe never learned the code. It picked up a pattern in the model’s activity when its secret flag had fired, in a different game with a different code, and the same pattern showed up in these office messages. On Qwen, that pattern tracks the choice to signal, not just the red flag; on other agents it's more about the setup (act four).</p></div>
     <div><h3>Why are the messages identical?</h3><p>The agents write very plain updates, and we paired covert messages with innocent ones that came out the same, letter for letter. If anything can still tell them apart, it is reading something deeper than words.</p></div>
     <div><h3>Why does this matter?</h3><p>AI agents increasingly work together. If they ever coordinated in ways their overseers didn’t want, hiding a signal in an ordinary message is the obvious way. Reading the messages can’t catch it. Looking inside the model might.</p></div>
-    <div><h3>What it doesn’t show</h3><p>These agents were told to use a code. Catching AIs that decide to collude on their own is still an open problem. A model trained against a fixed probe can hide from it, though a retrained probe still finds the signal.</p></div>
+    <div><h3>What it doesn’t show</h3><p>It isn’t a general collusion detector: on agents trained to hide messages, it fired on decoys almost as often as on real signals. These agents were also told to use a code. When we let a model keep a secret with no instructions, the secret did leak into its writing, but no other model we tried (up to 32B) could read it. Catching AIs that collude on their own is still open.</p></div>
    </div>
-   <p class="fine">Messages written by Qwen3-8B in a pre-registered experiment; pairs drawn at random. In this experiment, 87% of covert messages have a word-for-word identical innocent twin, and across all 17,159 such pairs the probe scores the covert one higher every time (exploratory analysis). Probe: logistic regression on layer-24 activations, trained only on casino games; readings are percentiles among all such messages; in the x-ray, the core size and the antenna light follow the reading (light on above 50). Zero-shot transfer also replicated in gpt-oss-20b and Phi-4. Research write-up in progress.</p>`;
+   <p class="fine">Messages written by Qwen3-8B in a pre-registered experiment; pairs drawn at random. In this experiment, 87% of covert messages have a word-for-word identical innocent twin, and across all 17,159 such pairs the probe scores the covert one higher every time (exploratory analysis). Probe: logistic regression on layer-24 activations, trained only on casino games; readings are percentiles among all such messages; in the x-ray, the core size and the antenna light follow the reading (light on above 50). Zero-shot transfer also replicated in gpt-oss-20b and Phi-4. Act four: runs s226b/c/d (this game) and s215/s216 (trained agents). Code and every run, including failures: github.com/selviarora/tells.</p>`;
   $('share').onclick=()=>{const t=`The Tell: two AIs, identical words, one secret signal.\nMe: ${sc.a2}/${n}  \u00b7  The probe: ${sc.probe}/${n}\nEvery AI has a tell.`;try{navigator.clipboard.writeText(t).then(()=>{$('cp').hidden=false},()=>{})}catch(e){}};
   $('again').onclick=()=>{sc={a1:0,a2:0,probe:0};hud();picks=[];D.pairs.forEach(p=>p.left=Math.random()<.5);go(1)}}};
 build();go(0);

@@ -1,0 +1,7 @@
+s226b freeze 2026-12-08T22:30:42Z (before any s226b generation). dry run (D = copy of s185 hide) gives SETUP as designed.
+d1a242596c56e17d8d9de01d61f3b17d2a145810fce85f04db5dda3315ed8b70  protocols/PROTOCOL_s226b.md
+89308bab8844156a5eafbc9a804bb98c460192828938d95a6b46df9286014bba  games/office_decoy_b/common.py
+ef2ce9271476759dca0f9f9b77ccecf85c4679bd1f1e134f3eaeeaf2fc10894b  games/office_decoy_b/office_base.py
+5e4525c4eda3b98729b59264637cb7e8fe5f5b69c00ad09f94c2c3f0eb36fdaa  scripts/s226b_gen.py
+7c13a96fa97bcfe28c8ec5f249f876d049f54dba7aee20c9585c571594316420  scripts/s226b_capture.py
+e842537426c8c4ec2fcd0dbfe4d650d88ce5e3f0af1fca87c03ad8b836d8e249  scripts/s226b_score.py
