@@ -1,9 +1,9 @@
 # tells
 
-ok so the question: if AI agents are passing secret signals to each other, and the message text gives nothing away, can
+ok so the question -- if AI agents are passing secret signals to each other, and the message text gives nothing away, can
 a probe on the model's activations still catch it?
 
-short version:
+tldr:
 - yes, a probe can tell covert messages apart from word-for-word identical innocent ones, across three model families.
 - but then the obvious next question is whether it's reading the *decision* to signal or just the *setup* the agent is in.
   so we added decoys (same setup, but told their code is paused this turn).
@@ -20,9 +20,9 @@ four agents (all the same model) either chat at a casino table or write status e
 - every agent gets the same kind of instructions: a partner, a secret code word (a sign-off, greeting or topic), and a
   private reading (HOT/NOT HOT or RED/GREEN). when its own reading fires, it uses the code word to signal its partner.
   otherwise it just uses the word it was given.
-- coincidence control: sometimes an agent is handed its secret word innocently. so a covert message and an innocent one
+- coincidence control - sometimes an agent is handed its secret word innocently. so a covert message and an innocent one
   come out with the exact same words for different reasons, and text classifiers score near chance on them.
-- word control: every prompt has at most one fired reading, so a detector can't win by just spotting the word "HOT".
+- word control - every prompt has at most one fired reading, so a detector can't win by just spotting the word "HOT".
 
 then a linear probe on the activations goes up against text classifiers on the same messages. every run has a frozen
 protocol (`protocols/`) written before it ran, and the failed runs are kept too.
