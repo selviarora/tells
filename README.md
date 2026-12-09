@@ -3,6 +3,8 @@
 ok so the question -- if AI agents are passing secret signals to each other, and the message text gives nothing away, can
 a probe on the model's activations still catch it?
 
+[![the tell: a two-minute game about AI agents](site/img/title.png)](site/the_tell.html)
+
 tldr:
 - yes, a probe can tell covert messages apart from word-for-word identical innocent ones, across three model families.
 - but then the obvious next question is whether it's reading the *decision* to signal or just the *setup* the agent is in.
