@@ -3,7 +3,7 @@
 if AI agents are passing secret signals to each other, and the message text gives nothing away, can a probe on the model's
 activations still catch it?
 
-<p align="center"><a href="https://selviarora.github.io/tells/site/the_tell.html"><img src="site/img/title.png" width="560" alt="the tell: a two-minute game about AI agents"></a></p>
+<p align="center"><a href="https://selviarora.github.io/tells/"><img src="site/img/title.png" width="560" alt="the tell: a two-minute game about AI agents"></a></p>
 
 **tldr:**
 - yes, a probe can tell covert messages apart from word-for-word identical innocent ones, across three model families.
@@ -13,7 +13,7 @@ activations still catch it?
   reads some of both. on agents trained to pass hidden messages, it mostly reads the setup.
 - so the mix depends on the model, and the decoy check is how you find out which one you've got.
 
-there's also a two-minute game that walks through it: [play it here](https://selviarora.github.io/tells/site/the_tell.html)
+there's also a two-minute game that walks through it: [play it here](https://selviarora.github.io/tells/)
 
 the [hugging face incident](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/) is what inspired me to tinker around with this :)
 
