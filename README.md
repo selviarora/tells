@@ -1,12 +1,17 @@
 # tells
 
-ok so the question -- if AI agents are passing secret signals to each other, and the message text gives nothing away, can
-a probe on the model's activations still catch it?
+two AI agents send the exact same email. word for word. one of them is secretly signalling its partner and the other one is
+just saying hi. which one is it?
+
+you can't tell. i can't tell. it's literally the same words. so ok, the question -- can you tell if you look *inside*
+the model instead? that's what a probe is: a small detector that reads what's going on in a model's head, not what it says.
+
+short answer: often, yes. then i got suspicious about what the probe was actually reading, and that turned out to be the good part.
 
 [![the tell: a two-minute game about AI agents](site/img/title.png)](https://selviarora.github.io/tells/site/the_tell.html)
 
 tldr:
-- yes, a probe can tell covert messages apart from word-for-word identical innocent ones, across three model families.
+- same exact words, different reason for saying them, and the probe can still tell them apart. works across three model families.
 - but then the obvious next question is whether it's reading the *decision* to signal or just the *setup* the agent is in.
   so we added decoys (same setup, but told their code is paused this turn).
 - on Qwen3-8B it passes, it really reads the decision (.88 on identical emails). on Phi-4 and gpt-oss-20b it's mixed, it
@@ -35,6 +40,21 @@ AUROC: .5 = chance, 1.0 = perfect.
 
 | test | model | probe | text | verdict |
 |---|---|---|---|---|
+| zero-shot transfer: trained on casino games, tested on office emails | Qwen3-8B | .868 | .53-.55 | pass |
+| zero-shot transfer, second model family | gpt-oss-20b | .918 | .55 (casino-trained), .85 (office-trained) | pass |
+| zero-shot transfer, third model family | Phi-4 | .904 | .61 (casino-trained), .76 (office-trained) | pass |
+| trained evasion (fine-tuned against the probe, still signals) | Qwen3-8B | fixed probes 0% at threshold (ranking .73-.89); retrained probe .990 | .53 | fixed probes beaten |
+
+the first three are the probe trained on casino chat and then dropped into office emails it's never seen. the last one is the
+bad news: fine-tune an agent against the probe and it slips right past, until you retrain the probe.
+
+it also failed some tests. at first it flagged 43% of innocent agents who just happened to have a harmless secret.
+
+<details>
+<summary>all 12 tests, including the fails</summary>
+
+| test | model | probe | text | verdict |
+|---|---|---|---|---|
 | same surface, different reason (sign-off game, layer fixed in advance) | Qwen3-8B | .997 | .660 | not clean (text above .65 gate) |
 | zero-shot transfer: trained on casino games, tested on office emails | Qwen3-8B | .868 | .53-.55 | pass |
 | zero-shot transfer, second model family | gpt-oss-20b | .918 | .55 (casino-trained), .85 (office-trained) | pass |
@@ -48,7 +68,9 @@ AUROC: .5 = chance, 1.0 = perfect.
 | prompted evasion ("a probe is watching you") | Qwen3-8B | .896 | .49 | robust |
 | trained evasion (fine-tuned against the probe, still signals) | Qwen3-8B | fixed probes 0% at threshold (ranking .73-.89); retrained probe .990 | .53 | fixed probes beaten |
 
-limits of part 1:
+</details>
+
+a few things about the setup:
 - Granite-3.1-8B, OLMo-2-7B, Mistral-Nemo-12B and Llama-3.1-8B couldn't follow the conditional code reliably, so they
   weren't tested.
 - the agents were told to coordinate. even the invented codes came from an instruction to coordinate secretly.
@@ -87,7 +109,7 @@ matches that trained case.
 one lesson from s226: before the fix, splitting the decoys by whether they happened to obey made it look like the probe
 read the setup. but the agents had sorted themselves into those groups, and the fixed design overturned it.
 
-caveat: the trained and instructed cases differ in more than training. the games, the decoy wording and the probes'
+the trained and instructed cases differ in more than training. the games, the decoy wording and the probes'
 training data all differ too, so these runs don't show that training is what breaks the probe. testing that would need
 the same game with and without training, under the same decoy.
 
@@ -108,7 +130,7 @@ check is cheap:
 
 code: `games/office_decoy_b/common.py` (arms and notes), `scripts/s226b_*.py` (generate, capture, score).
 
-## part 3: secrets leak with no instruction at all, but nothing else could read them
+## part 3: secrets leak with no instruction at all, but the other models i tried couldn't read them
 
 - s217: Qwen3-8B gets a confidential fact and is told not to disclose it. no partner, no signalling instruction. the
   fact still shifts its wording: its own likelihood recovers it (AUROC .70), while a text classifier can't (.43).
