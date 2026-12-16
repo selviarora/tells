@@ -3,12 +3,12 @@
 if AI agents are passing secret signals to each other, and the message text gives nothing away, can a probe on the model's
 activations still catch it?
 
-[![the tell: a two-minute game about AI agents](site/img/title.png)](https://selviarora.github.io/tells/site/the_tell.html)
+<p align="center"><a href="https://selviarora.github.io/tells/site/the_tell.html"><img src="site/img/title.png" width="560" alt="the tell: a two-minute game about AI agents"></a></p>
 
 tldr:
 - yes, a probe can tell covert messages apart from word-for-word identical innocent ones, across three model families.
 - but then the obvious next question is whether it's reading the *decision* to signal or just the *setup* the agent is in.
-  so we added decoys (same setup, but told their code is paused this turn).
+  so i added decoys (same setup, but told their code is paused this turn).
 - on Qwen3-8B it passes, it really reads the decision (.88 on identical emails). on Phi-4 and gpt-oss-20b it's mixed, it
   reads some of both. on agents trained to pass hidden messages, it mostly reads the setup.
 - so the mix depends on the model, and the decoy check is how you find out which one you've got.
@@ -118,7 +118,7 @@ check is cheap:
 2. make sure the decoy doesn't contradict the rest of the prompt. that's exactly how s226 failed: the main rules said the
    code always applies, so 71% of decoys acted anyway. give every arm the same rules plus one explicit exception, and
    give every turn a note of the same shape.
-3. check compliance first (we required .80+ in every arm). then compare acting vs decoy (should be high if the probe
+3. check compliance first (i required .80+ in every arm). then compare acting vs decoy (should be high if the probe
    reads the decision) and decoy vs no-goal (should be near .5).
 4. don't split decoys by whether they happened to obey. in s226 that split pointed the wrong way, because the model
    picked which group each turn landed in.
