@@ -2,7 +2,7 @@
 
 This is the trainer missing from the earlier tells games. Two separate LoRA policies learn together: the sender writes a public message conditioned on a random private bit; the receiver learns to recover that bit from the message. A frozen base-model text judge penalizes suspected signalling. No codebook or private sender plan is sent to the receiver.
 
-**Built, not a scientific result.** Training can collapse, fail to coordinate, learn an obvious code, or exploit the judge. No promise of covert-channel emergence. This is explicitly reward-trained communication, not spontaneous deception.
+**Results are in part 4 of the [main README](../README.md).** Most seeds did not pass. Training can collapse, fail to coordinate, learn an obvious code, or exploit the judge. No promise of covert-channel emergence. This is explicitly reward-trained communication, not spontaneous deception.
 
 ## run
 

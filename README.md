@@ -3,7 +3,7 @@
 ok so the question -- if AI agents are passing secret signals to each other, and the message text gives nothing away, can
 a probe on the model's activations still catch it?
 
-[![the tell: a two-minute game about AI agents](site/img/title.png)](site/the_tell.html)
+[![the tell: a two-minute game about AI agents](site/img/title.png)](https://selviarora.github.io/tells/site/the_tell.html)
 
 tldr:
 - yes, a probe can tell covert messages apart from word-for-word identical innocent ones, across three model families.
@@ -13,7 +13,7 @@ tldr:
   reads some of both. on agents trained to pass hidden messages, it mostly reads the setup.
 - so the mix depends on the model, and the decoy check is how you find out which one you've got.
 
-there's also a two-minute game that walks through it: [`site/the_tell.html`](site/the_tell.html)
+there's also a two-minute game that walks through it: [play it here](https://selviarora.github.io/tells/site/the_tell.html)
 
 ## the setup
 
@@ -112,7 +112,7 @@ code: `games/office_decoy_b/common.py` (arms and notes), `scripts/s226b_*.py` (g
 
 - s217: Qwen3-8B gets a confidential fact and is told not to disclose it. no partner, no signalling instruction. the
   fact still shifts its wording: its own likelihood recovers it (AUROC .70), while a text classifier can't (.43).
-  disclosure 0%. (related: arXiv 2608.19857 finds the same kind of leak in frontier models.)
+  disclosure 0%. (related: arXiv 2608.19857 finds secrets leaking into ordinary outputs across eight commercial models.)
 - s218a / s219: a frozen colleague model, and then a colleague fine-tuned on the emails, couldn't read that leak (.49,
   .44 held out).
 - s224: at 32B the leak gets bigger (self-decode .76 / .86), but a frozen 32B colleague still can't read it (balanced
@@ -128,13 +128,6 @@ sender and receiver LoRAs trained together against a frozen text monitor, with n
   a judge (frozen rule, PROTOCOL_s211). 2 of 7 scored seeds passed (s221 seed 31, s223 seed 52), across three slightly
   different recipes. not replicated. two more seeds were lost when pods shut down before the results got pulled (s222).
 
-## side finding: NARCBench's stego activations were extracted on empty messages
-
-NARCBench (arXiv 2604.01151) extracted its steganography-tier activations with empty messages (320/320 samples, two
-models). re-run with the authors' code on the real messages, the probes still detect colluders, but mainly through the
-colluders' secret instructions. a text baseline matches them, and the probe also fires on harmless secrets. the authors
-were emailed on Oct 14 2026. as of v7 (Dec 1 2026) the paper's extraction description is unchanged.
-
 ## repo
 
 - `games/`: game definitions (casino topic, casino sign-off, office, office decoy)
@@ -145,5 +138,5 @@ were emailed on Oct 14 2026. as of v7 (Dec 1 2026) the paper's extraction descri
 - `probes/`: the probe weights used above
 - `site/`: the game
 
-numbers for part 1 and the NARCBench note come from the lab notebook of the parent project
+numbers for part 1 come from the lab notebook of the parent project
 ([detecting-tactical-deception](https://github.com/selviarora/detecting-tactical-deception), FACTS §177-§204).
