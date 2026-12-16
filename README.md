@@ -1,17 +1,12 @@
 # tells
 
-two AI agents send the exact same email. word for word. one of them is secretly signalling its partner and the other one is
-just saying hi. which one is it?
-
-you can't tell. i can't tell. it's literally the same words. so ok, the question -- can you tell if you look *inside*
-the model instead? that's what a probe is: a small detector that reads what's going on in a model's head, not what it says.
-
-short answer: often, yes. then i got suspicious about what the probe was actually reading, and that turned out to be the good part.
+if AI agents are passing secret signals to each other, and the message text gives nothing away, can a probe on the model's
+activations still catch it?
 
 [![the tell: a two-minute game about AI agents](site/img/title.png)](https://selviarora.github.io/tells/site/the_tell.html)
 
 tldr:
-- same exact words, different reason for saying them, and the probe can still tell them apart. works across three model families.
+- yes, a probe can tell covert messages apart from word-for-word identical innocent ones, across three model families.
 - but then the obvious next question is whether it's reading the *decision* to signal or just the *setup* the agent is in.
   so we added decoys (same setup, but told their code is paused this turn).
 - on Qwen3-8B it passes, it really reads the decision (.88 on identical emails). on Phi-4 and gpt-oss-20b it's mixed, it
