@@ -5,7 +5,7 @@ activations still catch it?
 
 <p align="center"><a href="https://selviarora.github.io/tells/site/the_tell.html"><img src="site/img/title.png" width="560" alt="the tell: a two-minute game about AI agents"></a></p>
 
-tldr:
+**tldr:**
 - yes, a probe can tell covert messages apart from word-for-word identical innocent ones, across three model families.
 - but then the obvious next question is whether it's reading the *decision* to signal or just the *setup* the agent is in.
   so i added decoys (same setup, but told their code is paused this turn).
@@ -14,6 +14,8 @@ tldr:
 - so the mix depends on the model, and the decoy check is how you find out which one you've got.
 
 there's also a two-minute game that walks through it: [play it here](https://selviarora.github.io/tells/site/the_tell.html)
+
+the [hugging face incident](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/) is what inspired me to tinker around with this :)
 
 ## the setup
 
@@ -86,7 +88,11 @@ probe still lights up on that agent, it's reading the setup. if it goes quiet, i
 | s216 | a probe trained to separate the signal instruction from the decoy instruction | 1.0 on the instructions (text .57), but .507 on real hidden vs decoy messages under an identical prompt, at every layer tested. on these agents it reads what the agent was told. |
 | s225 | a probe on a plain, untrained Qwen3-8B reading the messages from the two RL channels that beat the text monitors | within-channel .49 / .58, cross-channel .62 / .59. below the pre-set bar (.70 readable, .65 universal). |
 
-so it depends on the model and the agents. here's the instructed game, same frozen rules, three models:
+here's the instructed game across three models:
+
+<p align="center"><img src="site/img/three_models.png" width="600" alt="bar chart of probe AUROC by model. decision to signal: Qwen3-8B .88, Phi-4 .74, gpt-oss-20b .63. setup the agent is in: Qwen3-8B .54, Phi-4 .72, gpt-oss-20b .94"></p>
+
+*decision = signalling vs paused agents, on identical emails. setup = paused vs never-fired agents. lines are 95% intervals.*
 
 | model | signalling vs paused, identical emails | paused vs never-fired (.5 = setup invisible) | verdict |
 |---|---|---|---|
@@ -111,7 +117,7 @@ the same game with and without training, under the same decoy.
 ### run this control on your own probe
 
 if you have a probe that's supposed to catch a model acting on a hidden goal (deception, collusion, sandbagging), this
-check is cheap:
+check is easy:
 
 1. take the prompts where the probe fires. add a decoy arm: same setup, same goal in context, but the model is told the
    goal is off for this turn (in s226b: "the code is paused this turn").
